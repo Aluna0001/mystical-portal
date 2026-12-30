@@ -5,7 +5,7 @@ and get a reading written by AI.
 
 **Try it: [mysticalportal.dk](https://mysticalportal.dk)**
 
-![A tarot reading for the card Page of Wands](docs/images/tarot.webp)
+![A tarot reading for the card Nine of Cups](docs/images/tarot.webp)
 
 ## What it does
 

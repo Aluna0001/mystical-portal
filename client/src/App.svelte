@@ -28,7 +28,6 @@
 
 <style>
   .app-loading {
-    min-height: 100vh;
-    background: #0a0a0a;
+    flex: 1;
   }
 </style>

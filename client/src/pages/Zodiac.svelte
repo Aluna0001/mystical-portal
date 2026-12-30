@@ -6,7 +6,7 @@
   let selectedZodiac = $state(null)
 </script>
 
-<div class="zodiac-page">
+<div>
   <h1>Zodiac Signs</h1>
   <p class="subtitle">Discover the cosmic energies that guide each sign</p>
 
@@ -28,28 +28,21 @@
 {/if}
 
 <style>
-  .zodiac-page {
-    padding: 40px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  h1 {
-    text-align: center;
-    font-size: 36px;
-    color: var(--color-text);
-    margin-bottom: 10px;
-  }
-
-  .subtitle {
-    text-align: center;
-    color: var(--color-text-muted);
-    margin-bottom: 30px;
-  }
-
   .zodiac-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(12px, 2vw, 20px);
+  }
+
+  @media (max-width: 900px) {
+    .zodiac-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .zodiac-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 </style>

@@ -11,9 +11,9 @@
 
   /* Text */
   --color-text: #d4af37;
-  --color-text-muted: #888;
-  --color-text-dim: #666;
-  --color-text-light: #ccc;
+  --color-text-muted: #a3a3b8;
+  --color-text-dim: #85859c;
+  --color-text-light: #dcdce6;
 
   /* Surfaces */
   --color-bg: #0d0d18;
@@ -53,24 +53,42 @@
   box-sizing: border-box;
 }
 
-html, body {
-  height: 100%;
+html {
+  /* Stops iPhones from enlarging text when the phone is turned */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: #0d0d18;
 }
 
 body {
   font-family: var(--font-family);
-  background: radial-gradient(ellipse at top, #1a1a3e 0%, #0d0d18 60%);
-  background-attachment: fixed;
   color: var(--color-text);
   line-height: 1.5;
   font-weight: 400;
-  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* The night sky behind every page. A fixed layer, because iPhones do not support fixed backgrounds. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse max(75vw, 480px) 75vh at 50% -10%, rgba(94, 70, 190, 0.45) 0%, transparent 100%),
+    radial-gradient(ellipse max(60vw, 420px) 60vh at 90% 110%, rgba(155, 89, 182, 0.18) 0%, transparent 100%);
+}
+
+/* The page behind an open dialog stays still */
+body:has([role='dialog']) {
+  overflow: hidden;
+}
+
 #app {
   min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: flex;
   flex-direction: column;
 }
@@ -89,8 +107,35 @@ button {
   cursor: pointer;
 }
 
-button:focus,
-button:focus-visible {
+h1 {
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  margin-bottom: 10px;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.subtitle {
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-text-muted);
+  margin-bottom: clamp(24px, 5vw, 40px);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

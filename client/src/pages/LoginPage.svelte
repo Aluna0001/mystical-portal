@@ -57,12 +57,11 @@
 <style>
   .landing {
     flex: 1;
-    background: var(--color-bg);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 40px;
+    padding: 32px 16px;
   }
 
   h1 {
@@ -76,14 +75,14 @@
   .subtitle {
     color: var(--color-text-muted);
     font-size: 18px;
-    margin-bottom: 60px;
+    margin-bottom: clamp(28px, 7vh, 56px);
   }
 
   .auth-box {
-    background: var(--color-primary-faint);
-    border: 1px solid var(--color-border);
+    background: rgba(26, 26, 46, 0.6);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-lg);
-    padding: 40px;
+    padding: clamp(24px, 6vw, 40px);
     width: 100%;
     max-width: 400px;
   }
@@ -154,8 +153,9 @@
   }
 
   .privacy {
-    margin-top: 30px;
-    font-size: 13px;
+    margin-top: 16px;
+    padding: 12px;
+    font-size: 14px;
     color: var(--color-text-muted);
   }
 </style>

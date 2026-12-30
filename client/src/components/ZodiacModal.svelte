@@ -40,93 +40,74 @@
 <style>
   .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    inset: 0;
     z-index: 1000;
-    border: none;
-    padding: 0;
+    display: flex;
+    padding: 16px;
+    background: rgba(5, 5, 15, 0.8);
     cursor: pointer;
-    width: 100%;
-    height: 100%;
+    overflow-y: auto;
   }
 
+  /* margin: auto centers it, and still lets a small screen scroll to the top */
   .modal {
-    background: var(--color-surface);
-    border: 2px solid var(--color-primary);
-    border-radius: var(--radius-lg);
-    padding: 40px;
-    max-width: 500px;
-    width: 90%;
     position: relative;
+    margin: auto;
+    width: 100%;
+    max-width: 480px;
+    padding: clamp(24px, 6vw, 40px);
+    background: var(--color-surface);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
     cursor: default;
   }
 
   .close-btn {
     position: absolute;
-    top: 15px;
-    right: 15px;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
     background: transparent;
     border: none;
     color: var(--color-text);
-    font-size: 32px;
-    cursor: pointer;
+    font-size: 24px;
     line-height: 1;
-    padding: 0;
-    width: 32px;
-    height: 32px;
-  }
-
-  .close-btn:hover {
-    color: var(--color-primary-hover);
   }
 
   .modal-header {
     text-align: center;
-    margin-bottom: 30px;
-  }
-
-  .modal-symbol {
-    font-size: 80px;
-    margin-bottom: 15px;
-  }
-
-  .modal h2 {
-    color: var(--color-text);
-    font-size: 32px;
-    margin-bottom: 10px;
-  }
-
-  .modal-dates {
-    color: var(--color-text-muted);
-    margin-bottom: 10px;
-  }
-
-  .element {
-    color: var(--color-text);
-    font-style: italic;
-  }
-
-  .modal-body {
-    color: var(--color-text-light);
-  }
-
-  .description {
-    line-height: 1.8;
     margin-bottom: 20px;
   }
 
-  .traits h4 {
-    color: var(--color-text);
-    margin-bottom: 10px;
+  .modal-symbol {
+    font-size: 72px;
+    line-height: 1.3;
   }
 
+  h2 {
+    font-size: 28px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .modal-dates,
   .traits p {
     color: var(--color-text-muted);
+  }
+
+  .element {
+    font-style: italic;
+  }
+
+  .description {
+    line-height: 1.7;
+    color: var(--color-text-light);
+    margin-bottom: 16px;
+  }
+
+  h4 {
+    margin-bottom: 4px;
   }
 </style>

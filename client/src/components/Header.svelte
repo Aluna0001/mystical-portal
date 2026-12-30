@@ -9,7 +9,7 @@
 <header class="top-header">
   <button class="logo" onclick={() => navigate('home')}>✨ Mystical Portal</button>
   <div class="user">
-    <span>{$account?.username}</span>
+    <span class="name">{$account?.username}</span>
     <button class="logout-btn" onclick={logout}>Log out</button>
   </div>
 </header>
@@ -19,23 +19,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 40px;
+    gap: 16px;
+    padding: 12px clamp(16px, 4vw, 40px);
     border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg);
+    background: rgba(13, 13, 24, 0.6);
   }
 
   .logo {
-    font-size: 24px;
+    min-height: 44px;
+    font-size: clamp(19px, 3vw, 24px);
     font-weight: bold;
+    white-space: nowrap;
     background: none;
     border: none;
     color: var(--color-text);
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .logo:hover {
-    opacity: 0.8;
   }
 
   .user {
@@ -46,16 +43,31 @@
   }
 
   .logout-btn {
-    padding: 10px 20px;
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+    white-space: nowrap;
     background: transparent;
     color: var(--color-text);
     border: 1px solid var(--color-text);
     border-radius: var(--radius-sm);
-    transition: all 0.3s;
+    transition: background 0.3s, color 0.3s;
   }
 
-  .logout-btn:hover {
-    background: var(--color-text);
-    color: var(--color-bg);
+  @media (hover: hover) {
+    .logo:hover {
+      opacity: 0.8;
+    }
+
+    .logout-btn:hover {
+      background: var(--color-text);
+      color: var(--color-bg);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .name {
+      display: none;
+    }
   }
 </style>

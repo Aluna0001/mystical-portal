@@ -3,14 +3,14 @@
 </script>
 
 <div class="result">
-  <h2>{card.name}</h2>
-  <p class="base-meaning">{card.baseMeaning}</p>
+  <h1>{card.name}</h1>
+  <p class="subtitle base-meaning">{card.baseMeaning}</p>
 
   <div class="reading-layout">
-    <img src={card.imageUrl} alt={card.name} />
+    <img src={card.imageUrl} alt={card.name} width="250" height="400" />
 
     <div class="interpretation">
-      <h3>Your Reading</h3>
+      <h2>Your Reading</h2>
       <p>{interpretation}</p>
     </div>
   </div>
@@ -23,66 +23,60 @@
 </div>
 
 <style>
-  .result {
-    margin-top: 40px;
-  }
-
-  .result h2 {
-    text-align: center;
-    font-size: 32px;
-    margin-bottom: 10px;
-    color: var(--color-text);
-  }
-
   .base-meaning {
-    text-align: center;
-    color: var(--color-text-muted);
     font-style: italic;
-    margin-bottom: 30px;
   }
 
   .reading-layout {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 250px 1fr;
     align-items: center;
-    gap: 30px;
-    margin-bottom: 30px;
+    gap: clamp(24px, 5vw, 40px);
+    margin-bottom: 24px;
   }
 
-  .reading-layout img {
-    width: 200px;
-    height: 320px;
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 8;
     object-fit: cover;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 8px 40px rgba(212, 175, 55, 0.25);
   }
 
   .interpretation {
-    width: 100%;
-    max-width: 700px;
-    background: var(--color-primary-faint);
-    border: 1px solid var(--color-border);
+    background: rgba(26, 26, 46, 0.6);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-lg);
-    padding: 30px;
+    padding: clamp(20px, 4vw, 32px);
   }
 
-  .interpretation h3 {
-    color: var(--color-text);
-    margin-top: 0;
-    margin-bottom: 15px;
+  h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
   }
 
   .interpretation p {
     white-space: pre-line;
-    line-height: 1.8;
-    text-align: left;
-    color: var(--color-text);
+    line-height: 1.7;
+    color: var(--color-text-light);
+  }
+
+  @media (max-width: 700px) {
+    .reading-layout {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+
+    img {
+      width: 200px;
+    }
   }
 
   .not-saved {
     text-align: center;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .draw-again {
@@ -93,10 +87,19 @@
     color: var(--color-bg);
     border: none;
     border-radius: var(--radius-md);
+    font-size: 16px;
     font-weight: bold;
   }
 
-  .draw-again:hover {
-    background: var(--color-primary-hover);
+  @media (max-width: 480px) {
+    .draw-again {
+      width: 100%;
+    }
+  }
+
+  @media (hover: hover) {
+    .draw-again:hover {
+      background: var(--color-primary-hover);
+    }
   }
 </style>

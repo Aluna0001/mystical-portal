@@ -15,9 +15,14 @@
     line-height: 1.7;
   }
 
+  a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+
   h1 {
-    margin: 30px 0 10px;
-    font-size: 36px;
+    margin: 20px 0 10px;
+    text-align: left;
     color: var(--color-text);
   }
 </style>

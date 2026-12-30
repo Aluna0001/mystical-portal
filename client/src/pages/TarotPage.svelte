@@ -32,7 +32,10 @@
 
     if (result.limitReached) limitReached = true
     else if (result.error) error = result.error
-    else reading = result
+    else {
+      reading = result
+      window.scrollTo(0, 0)
+    }
   }
 
   async function drawAnother() {
@@ -54,69 +57,56 @@
       </p>
       <p class="reset-info">The cards return at midnight</p>
     </div>
+  {:else if reading}
+    <TarotResult {...reading} onDrawAnother={drawAnother} />
   {:else}
     <h1>Tarot Card Reading</h1>
     <p class="subtitle">Ask a question and draw a card to receive guidance</p>
 
-    {#if reading}
-      <TarotResult {...reading} onDrawAnother={drawAnother} />
-    {:else}
-      <form class="question-box" onsubmit={drawCard}>
-        <input
-          type="text"
-          placeholder="What question weighs on your heart?"
-          aria-label="Your question"
-          maxlength="300"
-          bind:value={question}
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? 'Drawing...' : 'Draw Card'}
-        </button>
-      </form>
+    <form class="question-box" onsubmit={drawCard}>
+      <input
+        type="text"
+        placeholder="What question weighs on your heart?"
+        aria-label="Your question"
+        maxlength="300"
+        bind:value={question}
+      />
+      <button type="submit" disabled={loading}>
+        {loading ? 'Drawing...' : 'Draw Card'}
+      </button>
+    </form>
 
-      <p class="notice">
-        Your question is sent to Mistral AI, which writes the reading. We do not save it.
-      </p>
+    <p class="notice">
+      Your question is sent to Mistral AI, which writes the reading. We do not save it.
+    </p>
 
-      {#if error}
-        <p class="error">{error}</p>
-      {/if}
+    {#if error}
+      <p class="error" role="alert">{error}</p>
     {/if}
   {/if}
 </div>
 
 <style>
   .tarot-page {
-    padding: 40px;
-    max-width: 800px;
+    max-width: 860px;
     margin: 0 auto;
-  }
-
-  h1 {
-    text-align: center;
-    margin-bottom: 10px;
-    color: var(--color-text);
-  }
-
-  .subtitle {
-    text-align: center;
-    color: var(--color-text-muted);
-    margin-bottom: 40px;
   }
 
   .question-box {
     display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 12px;
+    max-width: 720px;
+    margin: 0 auto 16px;
   }
 
   input {
     flex: 1;
+    min-width: 0;
     padding: 15px;
-    background: var(--color-primary-faint);
-    border: 1px solid var(--color-border);
+    background: rgba(26, 26, 46, 0.6);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
-    color: var(--color-text);
+    color: var(--color-text-light);
     font-size: 16px;
     font-family: var(--font-family);
   }
@@ -131,7 +121,9 @@
     color: var(--color-bg);
     border: none;
     border-radius: var(--radius-md);
+    font-size: 16px;
     font-weight: bold;
+    white-space: nowrap;
   }
 
   button:disabled {
@@ -139,44 +131,50 @@
     cursor: not-allowed;
   }
 
+  @media (max-width: 640px) {
+    .question-box {
+      flex-direction: column;
+    }
+  }
+
   .notice {
     text-align: center;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: 14px;
     margin-bottom: 20px;
   }
 
   .error {
-    color: var(--color-danger);
+    color: #ff8088;
     text-align: center;
   }
 
   .limit-reached {
     max-width: 600px;
-    margin: 60px auto;
+    margin: 0 auto;
     text-align: center;
-    background: var(--color-primary-faint);
-    border: 1px solid var(--color-border);
+    background: rgba(26, 26, 46, 0.6);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-lg);
-    padding: 60px 40px;
+    padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 40px);
   }
 
   .moon-icon {
-    font-size: 80px;
-    margin-bottom: 20px;
+    font-size: 64px;
+    line-height: 1.3;
+    margin-bottom: 12px;
   }
 
-  .limit-reached h2 {
-    font-size: 32px;
-    color: var(--color-text);
-    margin-bottom: 20px;
+  h2 {
+    font-size: clamp(24px, 5vw, 32px);
+    line-height: 1.2;
+    margin-bottom: 16px;
   }
 
   .limit-message {
-    font-size: 16px;
-    line-height: 1.8;
+    line-height: 1.7;
     color: var(--color-text-light);
-    margin-bottom: 30px;
+    margin-bottom: 24px;
   }
 
   .reset-info {

@@ -9,6 +9,7 @@
 
   function navigate(page) {
     currentPage = page
+    window.scrollTo(0, 0)
   }
 
   setContext('navigation', { navigate })
@@ -17,114 +18,119 @@
 <div class="dashboard">
   <Header />
 
-  <div class="layout">
-    <main class="content">
-      {#if currentPage === 'home'}
-        <div class="page-content">
-          <h1>Welcome to The Mystical Portal</h1>
-          <p class="intro">Open the door to the universe's secrets. Here you can explore tarot and astrology to discover your true path.</p>
+  <main>
+    {#if currentPage === 'home'}
+      <h1>Welcome to The Mystical Portal</h1>
+      <p class="subtitle intro">Open the door to the universe's secrets. Here you can explore tarot and astrology to discover your true path.</p>
 
-          <div class="cards">
-            <button class="card" onclick={() => navigate('tarot')}>
-              <div class="icon">⭐</div>
-              <h3>Tarot</h3>
-              <p>Let the cards show the way</p>
-            </button>
-            <button class="card" onclick={() => navigate('zodiac')}>
-              <div class="icon">🌙</div>
-              <h3>Zodiac</h3>
-              <p>Experience cosmic wisdom</p>
-            </button>
-            <button class="card" onclick={() => navigate('cosmic-fortune')}>
-              <div class="icon">🌌</div>
-              <h3>Cosmic Fortune</h3>
-              <p>Quick guidance from the universe</p>
-            </button>
-          </div>
-        </div>
-      {:else if currentPage === 'tarot'}
-        <div class="page-content">
-          <TarotPage />
-        </div>
-      {:else if currentPage === 'zodiac'}
-        <div class="page-content">
-          <Zodiac />
-        </div>
-      {:else if currentPage === 'cosmic-fortune'}
-        <div class="page-content">
-          <CosmicFortune />
-        </div>
-      {/if}
-    </main>
-  </div>
+      <div class="cards">
+        <button class="card" onclick={() => navigate('tarot')}>
+          <span class="icon">⭐</span>
+          <span class="title">Tarot</span>
+          <span class="text">Let the cards show the way</span>
+        </button>
+        <button class="card" onclick={() => navigate('zodiac')}>
+          <span class="icon">🌙</span>
+          <span class="title">Zodiac</span>
+          <span class="text">Experience cosmic wisdom</span>
+        </button>
+        <button class="card" onclick={() => navigate('cosmic-fortune')}>
+          <span class="icon">🌌</span>
+          <span class="title">Cosmic Fortune</span>
+          <span class="text">Quick guidance from the universe</span>
+        </button>
+      </div>
+    {:else if currentPage === 'tarot'}
+      <TarotPage />
+    {:else if currentPage === 'zodiac'}
+      <Zodiac />
+    {:else if currentPage === 'cosmic-fortune'}
+      <CosmicFortune />
+    {/if}
+  </main>
 </div>
 
 <style>
   .dashboard {
     flex: 1;
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-family);
   }
 
-  .layout {
-    padding: 20px;
-    max-width: 1600px;
+  /* The only side margin: the pages inside add none of their own */
+  main {
+    max-width: 1180px;
     margin: 0 auto;
-  }
-
-  .page-content {
-    padding: 20px;
-  }
-
-  h1 {
-    font-size: 36px;
-    text-align: center;
-    margin-bottom: 15px;
+    padding: clamp(28px, 6vw, 64px) clamp(16px, 4vw, 40px);
   }
 
   .intro {
-    text-align: center;
-    color: var(--color-text-muted);
     max-width: 600px;
-    margin: 0 auto 50px;
+    margin-inline: auto;
   }
 
   .cards {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
-    margin-top: 40px;
+    max-width: 860px;
+    margin: 0 auto;
   }
 
   .card {
-    width: 220px;
-    padding: 40px 20px;
-    border: 1px solid var(--color-border);
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 8px;
+    padding: 36px 20px;
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-lg);
-    text-align: center;
-    transition: all 0.3s;
-    background: transparent;
+    background: rgba(26, 26, 46, 0.6);
     color: var(--color-text);
-    font-family: var(--font-family);
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
   }
 
-  .card:hover {
-    border-color: var(--color-primary);
-    transform: translateY(-5px);
-  }
-
-  .card .icon {
+  .icon {
     font-size: 48px;
-    margin-bottom: 15px;
+    line-height: 1.3;
   }
 
-  .card h3 {
-    margin: 15px 0 10px;
+  .title {
+    font-size: 18px;
+    font-weight: bold;
   }
 
-  .card p {
+  .text {
+    font-size: 15px;
     color: var(--color-text-muted);
-    font-size: 14px;
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--color-primary);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+  }
+
+  /* On phones each card is a wide row with the icon on the left */
+  @media (max-width: 640px) {
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      grid-template-columns: auto 1fr;
+      column-gap: 18px;
+      row-gap: 2px;
+      justify-items: start;
+      text-align: left;
+      padding: 20px;
+    }
+
+    .icon {
+      grid-row: span 2;
+      align-self: center;
+      font-size: 40px;
+    }
   }
 </style>

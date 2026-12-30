@@ -39,9 +39,7 @@
     <p class="error">{error}</p>
   {:else if horoscope}
     <div class="fortune-box">
-      <div class="zodiac-header">
-        <p class="zodiac-sign">{selected.name} {selected.symbol}</p>
-      </div>
+      <p class="zodiac-sign">{selected.name} {selected.symbol}</p>
       <p class="fortune-text">{horoscope}</p>
       <p class="refresh-note">✦ Written by Mistral AI. A new fortune arrives at midnight. ✦</p>
     </div>
@@ -55,25 +53,53 @@
 
 <style>
   .cosmic-page {
-    padding: 40px;
-    max-width: 700px;
+    max-width: 720px;
     margin: 0 auto;
     text-align: center;
   }
 
-  h1 {
-    font-size: 36px;
-    color: var(--color-text);
-    margin-bottom: 10px;
+  .signs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: clamp(24px, 5vw, 40px);
   }
 
-  .subtitle {
-    color: var(--color-text-muted);
-    margin-bottom: 50px;
+  .signs button {
+    min-height: 48px;
+    padding: 8px 4px;
+    background: rgba(26, 26, 46, 0.6);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .signs button.selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  @media (hover: hover) {
+    .signs button:hover {
+      border-color: var(--color-primary);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .signs {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .signs button {
+      font-size: clamp(12px, 3.6vw, 14px);
+    }
   }
 
   .loading-box {
-    padding: 60px;
+    padding: 40px 20px;
     color: var(--color-text-muted);
   }
 
@@ -84,65 +110,37 @@
   }
 
   @keyframes spin {
-    from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
 
-  .signs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 10px;
-    margin-bottom: 40px;
-  }
-
-  .signs button {
-    padding: 12px;
-    background: var(--color-primary-faint);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    font-size: 14px;
-  }
-
-  .signs button:hover,
-  .signs button.selected {
-    border-color: var(--color-primary);
-    background: var(--color-primary-soft);
-  }
-
   .error {
-    color: var(--color-danger);
+    color: #ff8088;
   }
 
   .fortune-box {
-    background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(212, 175, 55, 0.08));
-    border: 2px solid var(--color-primary);
+    background: linear-gradient(135deg, rgba(155, 89, 182, 0.2), rgba(212, 175, 55, 0.08));
+    border: 1px solid var(--color-primary);
     border-radius: var(--radius-lg);
-    padding: 50px 40px;
-  }
-
-  .zodiac-header {
-    margin-bottom: 30px;
+    padding: clamp(24px, 6vw, 48px) clamp(20px, 5vw, 40px);
   }
 
   .zodiac-sign {
     font-size: 20px;
-    color: var(--color-text);
     letter-spacing: 2px;
     text-transform: uppercase;
+    margin-bottom: 16px;
   }
 
   .fortune-text {
-    font-size: 20px;
-    line-height: 1.9;
+    font-size: clamp(17px, 2.5vw, 20px);
+    line-height: 1.7;
     color: var(--color-text-light);
     font-style: italic;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
   }
 
   .refresh-note {
-    font-size: 12px;
-    color: var(--color-text-dim);
-    letter-spacing: 1px;
+    font-size: 13px;
+    color: var(--color-text-muted);
   }
 </style>
