@@ -58,6 +58,17 @@ test("the demo button logs in as the demo user only, with the same limit", async
   assert.equal((await closed.call("POST", "/api/auth/demo")).status, 404);
 });
 
+test("plain http is sent to https in production, but not the health check", async (t) => {
+  const { call } = await start(t, { NODE_ENV: "production", TRUST_PROXY: "1" });
+  const { url } = await call("GET", "/");
+  const get = (headers) => fetch(`${url}privacy`, { redirect: "manual", headers });
+  const res = await get({ "X-Forwarded-Proto": "http", "X-Forwarded-Host": "example.com" });
+  assert.equal(res.status, 308);
+  assert.equal(res.headers.get("location"), "https://example.com/privacy");
+  assert.notEqual((await get({ "X-Forwarded-Proto": "https" })).status, 308);
+  assert.notEqual((await get({})).status, 308);
+});
+
 test("signup, profile and history are gone", async (t) => {
   const { call, login } = await start(t);
   const { cookie } = await login("master", env.OWNER_PASSWORD);

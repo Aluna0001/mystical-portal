@@ -3,6 +3,8 @@
 A small web app for tarot and astrology. Ask a question, draw a card from the full deck of 78,
 and get a reading written by AI.
 
+**Try it: [mysticalportal.dk](https://mysticalportal.dk)**
+
 ![A tarot reading for the card Page of Wands](docs/images/tarot.webp)
 
 ## What it does

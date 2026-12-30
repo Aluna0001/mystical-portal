@@ -34,6 +34,14 @@ export function createApp(
     }),
   );
 
+  // The login cookie needs https, so visitors on plain http are sent there.
+  app.use((req, res, next) => {
+    if (config.production && req.get("X-Forwarded-Proto") === "http") {
+      return res.redirect(308, `https://${req.hostname}${req.originalUrl}`);
+    }
+    next();
+  });
+
   app.use("/images", express.static(imagesDir));
   app.use(express.static(clientDir));
 
