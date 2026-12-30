@@ -2,15 +2,13 @@ import express from "express";
 import { randomInt } from "node:crypto";
 import { ipKeyGenerator } from "express-rate-limit";
 import { requireLogin } from "../middleware/requireLogin.js";
-import { createDailyLimit } from "../services/dailyLimit.js";
 import { tarotCards } from "../data/tarotCards.js";
 
 const MAX_QUESTION_LENGTH = 300;
 
 // Questions and readings are never stored or logged.
-export function createTarotRoutes(config, ai) {
+export function createTarotRoutes(demoLimit, ai) {
   const router = express.Router();
-  const demoLimit = createDailyLimit(config.demoDailyLimit, config.demoDailyTotal);
 
   router.use(requireLogin);
 

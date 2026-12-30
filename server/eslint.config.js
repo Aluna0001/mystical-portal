@@ -11,6 +11,7 @@ export default [
         console: "readonly",
         fetch: "readonly",
         URL: "readonly",
+        performance: "readonly",
         AbortSignal: "readonly",
         setInterval: "readonly",
       },

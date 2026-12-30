@@ -41,6 +41,7 @@ export function loadConfig(env = process.env) {
     users,
     host: env.HOST || "127.0.0.1",
     port: Number(env.PORT) || 8080,
+    metricsPort: Number(env.METRICS_PORT) || 9464,
     // Number of reverse proxies in front of the app. 0 = none (local use).
     trustProxy: readLimit(env, "TRUST_PROXY", 0),
     sessionSecret: env.SESSION_SECRET || randomBytes(32).toString("hex"),

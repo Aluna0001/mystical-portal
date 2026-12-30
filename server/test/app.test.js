@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createApp } from "../app.js";
 import { loadConfig } from "../config.js";
 import { tarotCards } from "../data/tarotCards.js";
+import { createMetrics, createMetricsServer } from "../metrics.js";
 import { createDailyLimit } from "../services/dailyLimit.js";
 
 const env = {
@@ -14,8 +15,8 @@ const env = {
   DEMO_DAILY_LIMIT: "2",
 };
 
-async function start(t, extraEnv = {}, ai) {
-  const server = createApp(loadConfig({ ...env, ...extraEnv }), ai).listen(0, "127.0.0.1");
+async function start(t, extraEnv = {}, ai, metrics) {
+  const server = createApp(loadConfig({ ...env, ...extraEnv }), ai, metrics).listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   t.after(() => server.close());
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -133,4 +134,47 @@ test("the deck has 78 different cards, each with an image and a meaning", async 
     assert.match(res.headers.get("content-type"), /^image\//, card.name);
     await res.arrayBuffer();
   }
+});
+
+test("metrics count events without personal data and are not on the public site", async (t) => {
+  const metrics = createMetrics();
+  const ai = {
+    interpretTarotCard: async () => "answer",
+    generateCosmicFortune: async () => {
+      throw new Error("down");
+    },
+  };
+  const { call, login } = await start(t, {}, ai, metrics);
+  await login("secret-name", "wrong");
+  const { cookie } = await login("demo", env.DEMO_PASSWORD);
+  const draw = () => call("POST", "/api/tarot/draw", { question: "secret-question" }, cookie);
+  for (let i = 0; i < 3; i++) await draw();
+  assert.equal((await call("GET", "/api/horoscope/Leo", undefined, cookie)).status, 502);
+  await call("GET", "/secret-path");
+
+  const text = metrics.text();
+  for (const line of [
+    'portal_logins_total{result="failed"} 1',
+    'portal_logins_total{result="demo"} 1',
+    'portal_tarot_draws_total{result="demo"} 2',
+    'portal_tarot_draws_total{result="limit_reached"} 1',
+    'portal_ai_calls_total{kind="tarot",result="ok"} 2',
+    'portal_ai_calls_total{kind="horoscope",result="error"} 1',
+    'portal_http_requests_total{route="tarot",status="429"} 1',
+    "portal_demo_draws_today 2",
+    "portal_demo_draws_limit 100",
+  ]) {
+    assert.ok(text.includes(`${line}\n`), line);
+  }
+  assert.doesNotMatch(text, /secret|127\.0\.0\.1/);
+
+  const publicAnswer = await (await call("GET", "/metrics")).text();
+  assert.doesNotMatch(publicAnswer, /portal_logins_total/);
+
+  const server = createMetricsServer(metrics).listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await new Promise((resolve) => server.once("listening", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.match(await (await fetch(`${base}/metrics`)).text(), /portal_logins_total/);
+  assert.equal((await fetch(`${base}/`)).status, 404);
 });

@@ -28,7 +28,8 @@ COPY --from=client /build/dist /app/client/dist
 
 # The files belong to root, so the app cannot change its own code
 USER node
-EXPOSE 8080
+# 9464 is for Prometheus only and must never be published
+EXPOSE 8080 9464
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
 CMD ["node", "--max-old-space-size=96", "server.js"]

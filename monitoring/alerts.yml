@@ -1,0 +1,190 @@
+# Alert rules for Grafana. Where they are sent is set up on the server.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: mystical-portal
+    folder: Mystical Portal
+    interval: 1m
+    rules:
+      - uid: mystical-portal-down
+        title: App is down
+        condition: B
+        for: 2m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: "The app has not answered Prometheus for 2 minutes."
+        labels:
+          app: mystical-portal
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: afp4snl8rz20wd
+            model:
+              refId: A
+              instant: true
+              expr: "up{job=\"mystical-portal\"}"
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+      - uid: mystical-portal-errors
+        title: App errors
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "The app has failed more than 5 times in 10 minutes. Check its log."
+        labels:
+          app: mystical-portal
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: afp4snl8rz20wd
+            model:
+              refId: A
+              instant: true
+              expr: "sum(increase(portal_http_requests_total{job=\"mystical-portal\",status=\"500\"}[10m]))"
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
+      - uid: mystical-portal-ai
+        title: Mistral is failing
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "At least 3 calls to Mistral failed in 15 minutes. Check the key, the balance and the spending cap."
+        labels:
+          app: mystical-portal
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: afp4snl8rz20wd
+            model:
+              refId: A
+              instant: true
+              expr: "sum(increase(portal_ai_calls_total{job=\"mystical-portal\",result=\"error\"}[15m]))"
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2.5] }
+      - uid: mystical-portal-logins
+        title: Many failed logins
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "More than 20 failed or blocked logins in 15 minutes. Someone may be guessing passwords."
+        labels:
+          app: mystical-portal
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: afp4snl8rz20wd
+            model:
+              refId: A
+              instant: true
+              expr: "sum(increase(portal_logins_total{job=\"mystical-portal\",result=~\"failed|blocked\"}[15m]))"
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [20] }
+      - uid: mystical-portal-demo
+        title: Demo limit almost used
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Demo visitors have used 80% of the cards allowed today."
+        labels:
+          app: mystical-portal
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: afp4snl8rz20wd
+            model:
+              refId: A
+              instant: true
+              expr: "portal_demo_draws_today{job=\"mystical-portal\"} / portal_demo_draws_limit{job=\"mystical-portal\"}"
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.799] }
+      - uid: mystical-portal-restarts
+        title: App keeps restarting
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "The app has restarted at least 3 times in 30 minutes."
+        labels:
+          app: mystical-portal
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: afp4snl8rz20wd
+            model:
+              refId: A
+              instant: true
+              expr: "changes(process_start_time_seconds{job=\"mystical-portal\"}[30m])"
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2.5] }
+      - uid: mystical-portal-memory
+        title: App uses too much memory
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "The app has used more than 150 MB of its 192 MB for 10 minutes."
+        labels:
+          app: mystical-portal
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: afp4snl8rz20wd
+            model:
+              refId: A
+              instant: true
+              expr: "process_resident_memory_bytes{job=\"mystical-portal\"}"
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [157286400] }

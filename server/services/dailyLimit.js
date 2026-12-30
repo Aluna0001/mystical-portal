@@ -25,5 +25,10 @@ export function createDailyLimit(perVisitor, total, getDay = today) {
     return true;
   }
 
-  return { isReached, tryUse };
+  function usage() {
+    startNewDayIfNeeded();
+    return { used, total };
+  }
+
+  return { isReached, tryUse, usage };
 }

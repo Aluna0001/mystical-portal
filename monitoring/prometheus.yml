@@ -1,0 +1,5 @@
+# Loaded by the server's Prometheus through scrape_config_files
+scrape_configs:
+  - job_name: mystical-portal
+    static_configs:
+      - targets: ["mystical-portal:9464"]

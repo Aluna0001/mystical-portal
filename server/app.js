@@ -6,15 +6,25 @@ import { createGeneralLimiter } from "./middleware/rateLimiters.js";
 import { createAuthRoutes } from "./routes/authRoutes.js";
 import { createTarotRoutes } from "./routes/tarotRoutes.js";
 import { createHoroscopeRoutes } from "./routes/horoscopeRoutes.js";
+import { createDailyLimit } from "./services/dailyLimit.js";
+import { createMetrics } from "./metrics.js";
 import { createAiService } from "./services/aiService.js";
 
 const imagesDir = fileURLToPath(new URL("./public/images", import.meta.url));
 const clientDir = fileURLToPath(new URL("../client/dist", import.meta.url));
 
-export function createApp(config, ai = createAiService(config.mistralApiKey)) {
+export function createApp(
+  config,
+  aiService = createAiService(config.mistralApiKey),
+  metrics = createMetrics(),
+) {
   const app = express();
+  const ai = metrics.wrapAi(aiService);
+  const demoLimit = createDailyLimit(config.demoDailyLimit, config.demoDailyTotal);
+  metrics.watchDemoUsage(demoLimit.usage);
   app.set("trust proxy", config.trustProxy);
 
+  app.use(metrics.middleware);
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -36,7 +46,7 @@ export function createApp(config, ai = createAiService(config.mistralApiKey)) {
   api.use(express.json({ limit: "10kb" }));
   api.use(createSessionMiddleware(config));
   api.use("/auth", createAuthRoutes(config));
-  api.use("/tarot", createTarotRoutes(config, ai));
+  api.use("/tarot", createTarotRoutes(demoLimit, ai));
   api.use("/horoscope", createHoroscopeRoutes(ai));
   api.use((req, res) => res.status(404).send({ error: "Not found" }));
   app.use("/api", api);
