@@ -4,10 +4,6 @@
   import { checkAuthStatus } from './services/authService.js'
   import LoginPage from './pages/LoginPage.svelte'
   import Dashboard from './pages/Dashboard.svelte'
-  import PrivacyPage from './pages/PrivacyPage.svelte'
-  import Footer from './components/Footer.svelte'
-
-  const isPrivacyPage = window.location.pathname === '/privacy'
 
   let loading = $state(true)
 
@@ -17,17 +13,12 @@
   })
 </script>
 
-{#if isPrivacyPage}
-  <PrivacyPage />
-  <Footer />
-{:else if loading}
+{#if loading}
   <div class="app-loading"></div>
 {:else if $account}
   <Dashboard />
-  <Footer />
 {:else}
   <LoginPage />
-  <Footer />
 {/if}
 
 <style>

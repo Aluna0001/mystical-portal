@@ -1,4 +1,4 @@
-# Alert rules for Grafana. Where they are sent is set up on the server.
+# Alert rules. contact.yml decides where they are sent.
 apiVersion: 1
 groups:
   - orgId: 1
@@ -19,7 +19,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: afp4snl8rz20wd
+            datasourceUid: prometheus
             model:
               refId: A
               instant: true
@@ -45,7 +45,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: afp4snl8rz20wd
+            datasourceUid: prometheus
             model:
               refId: A
               instant: true
@@ -71,7 +71,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: afp4snl8rz20wd
+            datasourceUid: prometheus
             model:
               refId: A
               instant: true
@@ -97,7 +97,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: afp4snl8rz20wd
+            datasourceUid: prometheus
             model:
               refId: A
               instant: true
@@ -123,7 +123,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: afp4snl8rz20wd
+            datasourceUid: prometheus
             model:
               refId: A
               instant: true
@@ -149,7 +149,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: afp4snl8rz20wd
+            datasourceUid: prometheus
             model:
               refId: A
               instant: true
@@ -175,7 +175,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: { from: 600, to: 0 }
-            datasourceUid: afp4snl8rz20wd
+            datasourceUid: prometheus
             model:
               refId: A
               instant: true

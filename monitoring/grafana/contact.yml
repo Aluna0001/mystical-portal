@@ -1,0 +1,18 @@
+# Sends every alert by mail. The address and the mail account are in grafana.env.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: mail
+    receivers:
+      - uid: mystical-portal-mail
+        type: email
+        settings:
+          addresses: $ALERT_EMAIL
+policies:
+  - orgId: 1
+    receiver: mail
+    group_by: [alertname]
+    group_wait: 30s
+    group_interval: 5m
+    # An alert that is still active is sent again after this long
+    repeat_interval: 12h

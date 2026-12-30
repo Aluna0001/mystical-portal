@@ -21,7 +21,7 @@ docker pull -q "$image@$digest"
 
 start() {
   printf 'IMAGE_DIGEST=%s\n' "$1" > .env
-  docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 60
+  docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 60 app
 }
 
 previous=$(sed -n 's/^IMAGE_DIGEST=//p' .env 2>/dev/null || true)
@@ -32,7 +32,7 @@ if start "$digest"; then
   exit 0
 fi
 
-docker compose -f docker-compose.prod.yml logs --tail 20 >&2 || true
+docker compose -f docker-compose.prod.yml logs --tail 20 app >&2 || true
 if [ -n "$previous" ] && start "$previous"; then
   echo "The new version did not start. Went back to $previous" >&2
 else

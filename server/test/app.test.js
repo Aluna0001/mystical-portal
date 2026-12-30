@@ -162,7 +162,7 @@ test("metrics count events without personal data and are not on the public site"
     'portal_ai_calls_total{kind="horoscope",result="error"} 1',
     'portal_http_requests_total{route="tarot",status="429"} 1',
     "portal_demo_draws_today 2",
-    "portal_demo_draws_limit 100",
+    "portal_demo_draws_limit 50",
   ]) {
     assert.ok(text.includes(`${line}\n`), line);
   }
@@ -191,4 +191,34 @@ test("IP addresses are cleared at midnight without any visits", (t) => {
   // Back on the first day, only the timer can have removed the visitor.
   day = "2026-01-01";
   assert.equal(limit.isReached("203.0.113.5"), false);
+});
+
+test("each IP address has its own number of cards with the shared demo login", async (t) => {
+  const app = createApp(loadConfig({ ...env, TRUST_PROXY: "1" }));
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await new Promise((resolve) => server.once("listening", resolve));
+  const post = (path, body, headers) =>
+    fetch(`http://127.0.0.1:${server.address().port}/api${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(body),
+    });
+
+  const res = await post("/auth/login", { username: "demo", password: env.DEMO_PASSWORD });
+  const Cookie = res.headers.get("set-cookie").split(";")[0];
+  const draw = async (ip) =>
+    (await post("/tarot/draw", { question: "Why?" }, { Cookie, "X-Forwarded-For": ip })).status;
+
+  for (const ip of ["203.0.113.1", "203.0.113.2"]) {
+    assert.deepEqual([await draw(ip), await draw(ip), await draw(ip)], [200, 200, 429]);
+  }
+  // A visitor cannot get more cards by sending a made-up address.
+  assert.equal(await draw("9.9.9.9, 203.0.113.1"), 429);
+});
+
+test("the standard limits are 5 cards per visitor and 50 in total", () => {
+  const config = loadConfig({ ...env, DEMO_DAILY_LIMIT: "" });
+  assert.equal(config.demoDailyLimit, 5);
+  assert.equal(config.demoDailyTotal, 50);
 });

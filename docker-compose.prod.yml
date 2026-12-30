@@ -1,27 +1,92 @@
-# Used on the server. deploy.sh writes IMAGE_DIGEST to .env, and the app's own
-# settings are in app.env.
+# Everything the app needs on the server. It shares nothing with other projects there.
+# deploy.sh writes IMAGE_DIGEST to .env. Images are locked to exact hashes.
+name: mystical-portal
+
+x-limits: &limits
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  read_only: true
+  restart: unless-stopped
+
 services:
   app:
+    <<: *limits
     image: ghcr.io/aluna0001/mystical-portal@${IMAGE_DIGEST:?set by deploy.sh}
     env_file: app.env
     environment:
-      # Cloudflare and Caddy are in front of the app
-      TRUST_PROXY: "2"
-    # No ports: only Caddy (8080) and Prometheus (9464) can reach the app
-    networks:
-      portal:
-        aliases: [mystical-portal]
+      # The visitor's IP address is the last one Cloudflare adds
+      TRUST_PROXY: "1"
+    networks: [web, monitoring]
     init: true
-    read_only: true
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
     mem_limit: 192m
     pids_limit: 100
-    restart: unless-stopped
+
+  # Connects out to Cloudflare, so no ports are open to the internet.
+  # cloudflared 2026.12.0
+  tunnel:
+    <<: *limits
+    image: cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    command: tunnel --no-autoupdate run
+    # Holds TUNNEL_TOKEN
+    env_file: tunnel.env
+    networks: [web]
+    mem_limit: 96m
+    pids_limit: 100
+
+  # Prometheus 3.17.0
+  prometheus:
+    <<: *limits
+    image: prom/prometheus@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=500MB
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks: [monitoring]
+    mem_limit: 128m
+    pids_limit: 100
+
+  # Grafana 13.4.1
+  grafana:
+    <<: *limits
+    image: grafana/grafana@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    # Holds the login and the mail account, see docs/DEPLOYMENT.md
+    env_file: grafana.env
+    environment:
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_STARTTLS_POLICY: MandatoryStartTLS
+      GF_SMTP_FROM_NAME: Mystical Portal
+      # No plugins are downloaded
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    # Reached through SSH only, never from the internet
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./monitoring/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+      - ./monitoring/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./monitoring/grafana/alerts.yml:/etc/grafana/provisioning/alerting/alerts.yml:ro
+      - ./monitoring/grafana/contact.yml:/etc/grafana/provisioning/alerting/contact.yml:ro
+      - ./monitoring/grafana/dashboard.json:/var/lib/grafana-dashboards/dashboard.json:ro
+      - grafana_data:/var/lib/grafana
+    tmpfs: [/tmp]
+    # "alerts" lets Grafana send alerts out. The app and the tunnel are not on it.
+    networks: [monitoring, alerts]
+    mem_limit: 400m
+    pids_limit: 200
 
 networks:
-  # Shared with Caddy and Prometheus only
-  portal:
-    name: mystical-portal
-    external: true
+  web:
+  alerts:
+  monitoring:
+    internal: true
+
+volumes:
+  prometheus_data:
+  grafana_data:

@@ -46,7 +46,7 @@ export function loadConfig(env = process.env) {
     trustProxy: readLimit(env, "TRUST_PROXY", 0),
     sessionSecret: env.SESSION_SECRET || randomBytes(32).toString("hex"),
     mistralApiKey: env.MISTRAL_API_KEY || null,
-    demoDailyLimit: readLimit(env, "DEMO_DAILY_LIMIT", 10),
-    demoDailyTotal: readLimit(env, "DEMO_DAILY_TOTAL", 100),
+    demoDailyLimit: readLimit(env, "DEMO_DAILY_LIMIT", 5),
+    demoDailyTotal: readLimit(env, "DEMO_DAILY_TOTAL", 50),
   };
 }

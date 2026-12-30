@@ -43,7 +43,7 @@
         <p class="zodiac-sign">{selected.name} {selected.symbol}</p>
       </div>
       <p class="fortune-text">{horoscope}</p>
-      <p class="refresh-note">✦ The fortune refreshes at midnight ✦</p>
+      <p class="refresh-note">✦ Written by Mistral AI. A new fortune arrives at midnight. ✦</p>
     </div>
   {:else if selected}
     <div class="loading-box">

@@ -20,7 +20,7 @@
       "description": "Can Prometheus reach the app?",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
@@ -35,7 +35,7 @@
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           },
           "instant": true,
           "range": false
@@ -96,7 +96,7 @@
       "description": "Cards drawn with the demo login, out of the daily total",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 4,
@@ -111,7 +111,7 @@
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           },
           "instant": true,
           "range": false
@@ -164,7 +164,7 @@
       "description": "In the chosen period",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 8,
@@ -179,7 +179,7 @@
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           },
           "instant": true,
           "range": false
@@ -216,7 +216,7 @@
       "description": "Wrong passwords and blocked attempts in the chosen period",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 12,
@@ -231,7 +231,7 @@
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           },
           "instant": true,
           "range": false
@@ -284,7 +284,7 @@
       "description": "Failed calls to Mistral in the chosen period",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 16,
@@ -299,7 +299,7 @@
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           },
           "instant": true,
           "range": false
@@ -352,7 +352,7 @@
       "description": "The container may use 192 MB",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 20,
@@ -367,7 +367,7 @@
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           },
           "instant": true,
           "range": false
@@ -420,7 +420,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
@@ -435,7 +435,7 @@
           "legendFormat": "Requests",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         }
       ],
@@ -491,7 +491,7 @@
       "description": "4xx: refused or invalid requests. 5xx: the app or Mistral failed.",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 12,
@@ -506,7 +506,7 @@
           "legendFormat": "5xx",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -515,7 +515,7 @@
           "legendFormat": "4xx",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         }
       ],
@@ -586,7 +586,7 @@
       "description": "95th percentile. Tarot and horoscope wait for Mistral.",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
@@ -601,7 +601,7 @@
           "legendFormat": "Pages",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -610,7 +610,7 @@
           "legendFormat": "Tarot",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -619,7 +619,7 @@
           "legendFormat": "Horoscope",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         }
       ],
@@ -705,7 +705,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 12,
@@ -720,7 +720,7 @@
           "legendFormat": "Demo",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -729,7 +729,7 @@
           "legendFormat": "Failed",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -738,7 +738,7 @@
           "legendFormat": "Master",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -747,7 +747,7 @@
           "legendFormat": "Blocked",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         }
       ],
@@ -848,7 +848,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
@@ -863,7 +863,7 @@
           "legendFormat": "Demo",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -872,7 +872,7 @@
           "legendFormat": "Stopped by limit",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -881,7 +881,7 @@
           "legendFormat": "Master",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         }
       ],
@@ -967,7 +967,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "afp4snl8rz20wd"
+        "uid": "prometheus"
       },
       "gridPos": {
         "x": 12,
@@ -982,7 +982,7 @@
           "legendFormat": "OK",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         },
         {
@@ -991,7 +991,7 @@
           "legendFormat": "Error",
           "datasource": {
             "type": "prometheus",
-            "uid": "afp4snl8rz20wd"
+            "uid": "prometheus"
           }
         }
       ],

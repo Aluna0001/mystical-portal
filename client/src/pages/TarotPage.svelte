@@ -74,9 +74,8 @@
         </button>
       </form>
 
-      <p class="privacy">
-        Keep names and private details out of your question. We save nothing, but
-        Mistral AI receives your question to write the reading.
+      <p class="notice">
+        Your question is sent to Mistral AI, which writes the reading. We do not save it.
       </p>
 
       {#if error}
@@ -140,7 +139,7 @@
     cursor: not-allowed;
   }
 
-  .privacy {
+  .notice {
     text-align: center;
     color: var(--color-text-muted);
     font-size: 13px;
