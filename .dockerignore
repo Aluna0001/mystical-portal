@@ -1,0 +1,17 @@
+# Nothing is sent to the build unless it is listed here
+*
+!client/package.json
+!client/package-lock.json
+!client/index.html
+!client/vite.config.js
+!client/svelte.config.js
+!client/src
+!server/package.json
+!server/package-lock.json
+!server/*.js
+!server/data
+!server/middleware
+!server/public
+!server/routes
+!server/services
+server/eslint.config.js
