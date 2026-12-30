@@ -1,48 +1,54 @@
 <script>
-  import { getDailyHoroscope } from '../services/readingService.js'
-  import { getContext, onMount } from 'svelte'
+  import { getDailyHoroscope } from '../services/horoscopeService.js'
+  import { zodiacSigns } from '../data/zodiacSigns.js'
 
-  const { navigate } = getContext('navigation')
-
+  let selected = $state(null)
   let horoscope = $state(null)
-  let zodiacSign = $state(null)
-  let reason = $state(null)
-  let loading = $state(true)
+  let error = $state(null)
 
-  onMount(async () => {
-    const data = await getDailyHoroscope()
-    if (data) {
-      horoscope = data.horoscope
-      zodiacSign = data.zodiacSign
-      reason = data.reason
-    }
-    loading = false
-  })
+  async function choose(zodiac) {
+    selected = zodiac
+    horoscope = null
+    error = null
+
+    const result = await getDailyHoroscope(zodiac.name)
+    // Ignore the answer if another sign was chosen in the meantime
+    if (selected.name !== zodiac.name) return
+    if (result.error) error = result.error
+    else horoscope = result.horoscope
+  }
 </script>
 
 <div class="cosmic-page">
   <h1>Cosmic Fortune</h1>
-  <p class="subtitle">Quick guidance from the universe</p>
+  <p class="subtitle">Choose a zodiac sign and receive guidance from the universe</p>
 
-  {#if loading}
-    <div class="loading-box">
-      <div class="spinner">✨</div>
-      <p>The cosmos is aligning...</p>
-    </div>
-  {:else if reason === 'no-birthdate'}
-    <div class="no-data">
-      <div class="icon">🌌</div>
-      <h2>Birthdate Required</h2>
-      <p>Set your birthdate in your profile to receive your cosmic fortune.</p>
-      <button onclick={() => navigate('profile-settings')}>Go to Profile Settings</button>
-    </div>
+  <div class="signs">
+    {#each zodiacSigns as zodiac (zodiac.name)}
+      <button
+        class:selected={selected?.name === zodiac.name}
+        aria-pressed={selected?.name === zodiac.name}
+        onclick={() => choose(zodiac)}
+      >
+        {zodiac.symbol} {zodiac.name}
+      </button>
+    {/each}
+  </div>
+
+  {#if error}
+    <p class="error">{error}</p>
   {:else if horoscope}
     <div class="fortune-box">
       <div class="zodiac-header">
-        <p class="zodiac-sign">{zodiacSign}</p>
+        <p class="zodiac-sign">{selected.name} {selected.symbol}</p>
       </div>
       <p class="fortune-text">{horoscope}</p>
-      <p class="refresh-note">✦ Your fortune refreshes at midnight ✦</p>
+      <p class="refresh-note">✦ Written by Mistral AI. A new fortune arrives at midnight. ✦</p>
+    </div>
+  {:else if selected}
+    <div class="loading-box">
+      <div class="spinner">✨</div>
+      <p>The cosmos is aligning...</p>
     </div>
   {/if}
 </div>
@@ -82,40 +88,30 @@
     to { transform: rotate(360deg); }
   }
 
-  .no-data {
+  .signs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .signs button {
+    padding: 12px;
     background: var(--color-primary-faint);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 60px 40px;
-  }
-
-  .no-data .icon {
-    font-size: 64px;
-    margin-bottom: 20px;
-  }
-
-  .no-data h2 {
-    color: var(--color-text);
-    margin-bottom: 15px;
-  }
-
-  .no-data p {
-    color: var(--color-text-muted);
-    margin-bottom: 25px;
-  }
-
-  .no-data button {
-    padding: 12px 25px;
-    background: var(--color-primary);
-    color: var(--color-bg);
-    border: none;
     border-radius: var(--radius-md);
-    font-weight: bold;
+    color: var(--color-text);
     font-size: 14px;
   }
 
-  .no-data button:hover {
-    background: var(--color-primary-hover);
+  .signs button:hover,
+  .signs button.selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  .error {
+    color: var(--color-danger);
   }
 
   .fortune-box {

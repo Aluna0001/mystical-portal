@@ -16,10 +16,5 @@
     "eslint-plugin-svelte": "^3.15.0",
     "svelte": "^5.43.8",
     "vite": "^7.2.4"
-  },
-  "dependencies": {
-    "socket.io-client": "^4.8.3",
-    "svelte-routing": "^2.13.0",
-    "toastr": "^2.1.4"
   }
 }

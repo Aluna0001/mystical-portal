@@ -1,27 +1,15 @@
 <script>
   import { login } from '../services/authService.js'
-  import { connectSocket } from '../services/socketService.js'
-  import { navigate } from 'svelte-routing'
-  import toastr from 'toastr'
 
   let username = $state('')
   let password = $state('')
   let loading = $state(false)
+  let error = $state(null)
 
   async function handleLogin(event) {
     event.preventDefault()
     loading = true
-
-    const result = await login(username, password)
-
-    if (result.error) {
-      toastr.error(result.error)
-    } else {
-      toastr.success('Login successful!')
-      connectSocket()
-      navigate('/', { replace: true })
-    }
-
+    error = (await login(username, password)).error
     loading = false
   }
 </script>
@@ -51,17 +39,17 @@
       </button>
     </form>
 
-    <div class="divider">or</div>
-
-    <button class="secondary" onclick={() => navigate('/signup')}>
-      CREATE ACCOUNT
-    </button>
+    {#if error}
+      <p class="error" role="alert">{error}</p>
+    {/if}
   </div>
+
+  <a class="privacy" href="/privacy">Privacy</a>
 </div>
 
 <style>
   .landing {
-    min-height: 100vh;
+    flex: 1;
     background: var(--color-bg);
     display: flex;
     flex-direction: column;
@@ -137,35 +125,15 @@
     cursor: not-allowed;
   }
 
-  .divider {
+  .error {
+    margin-top: 20px;
     text-align: center;
-    color: var(--color-text-dim);
-    margin: 20px 0;
-    position: relative;
+    color: var(--color-danger);
   }
 
-  .divider::before,
-  .divider::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 40%;
-    height: 1px;
-    background: var(--color-border);
-  }
-
-  .divider::before { left: 0; }
-  .divider::after { right: 0; }
-
-  .secondary {
-    width: 100%;
-    background: transparent;
-    border: 1px solid var(--color-text);
-    color: var(--color-text);
-    margin-top: 15px;
-  }
-
-  .secondary:hover {
-    background: var(--color-primary-soft);
+  .privacy {
+    margin-top: 30px;
+    font-size: 13px;
+    color: var(--color-text-muted);
   }
 </style>

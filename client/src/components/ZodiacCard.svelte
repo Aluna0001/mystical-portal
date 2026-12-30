@@ -1,10 +1,9 @@
 <script>
-  const { zodiac, isUserSign, onSelect } = $props()
+  const { zodiac, onSelect } = $props()
 </script>
 
 <button
   class="zodiac-card"
-  class:user-sign={isUserSign}
   onclick={() => onSelect(zodiac)}
 >
   <div class="symbol">{zodiac.symbol}</div>
@@ -30,11 +29,6 @@
     border-color: var(--color-primary);
     transform: translateY(-5px);
   }
-
-  .zodiac-card.user-sign {
-  border-color: #9b59b6;
-  background: rgba(155, 89, 182, 0.15);
-}
 
   .symbol {
     font-size: 64px;

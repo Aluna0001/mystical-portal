@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: mystical-portal
+    env_file: server/.env
+    ports:
+      # This computer only
+      - "127.0.0.1:8080:8080"
+    # Runs with as few rights as possible
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 192m
+    pids_limit: 100
+    restart: unless-stopped

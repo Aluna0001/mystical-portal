@@ -1,14 +1,4 @@
-import { writable } from "svelte/store";
+import { writable } from 'svelte/store'
 
-export const account = writable(null);
-export const isAuthenticated = writable(false);
-
-export function setAccount(accountData) {
-  account.set(accountData);
-  isAuthenticated.set(true);
-}
-
-export function clearAccount() {
-  account.set(null);
-  isAuthenticated.set(false);
-}
+// The logged-in user ({ username, role }), or null
+export const account = writable(null)

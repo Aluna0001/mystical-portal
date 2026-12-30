@@ -1,0 +1,77 @@
+name: Check and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Every job gets read access only, unless it says otherwise
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/aluna0001/mystical-portal
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # v7.0.1. Locked to a commit, because tags can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check packages, lint, test and build
+        run: sh deploy/check.sh
+
+  build:
+    needs: check
+    # Nothing is published or deployed until the server is ready
+    if: github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build and push the image
+        id: push
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          docker build -t "$IMAGE:$GITHUB_SHA" .
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA" | cut -d@ -f2)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The server's secrets belong to this environment, which only main may use
+    environment: production
+    concurrency: production
+    permissions:
+      packages: read
+    steps:
+      - name: Deploy exactly the image that was built
+        env:
+          TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+          SERVER: ${{ secrets.SERVER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          echo "$TOKEN" | ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" "$SERVER" "$DIGEST"

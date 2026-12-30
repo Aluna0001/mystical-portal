@@ -1,0 +1,108 @@
+const majorArcana = [
+  { name: "The Fool", imageUrl: "/images/tarot/fool.jpg", baseMeaning: "New beginnings, innocence, spontaneity, free spirit" },
+  { name: "The Magician", imageUrl: "/images/tarot/magician.jpg", baseMeaning: "Manifestation, resourcefulness, power, inspired action" },
+  { name: "The High Priestess", imageUrl: "/images/tarot/high-priestess.jpg", baseMeaning: "Intuition, sacred knowledge, divine feminine, subconscious" },
+  { name: "The Empress", imageUrl: "/images/tarot/empress.jpg", baseMeaning: "Fertility, nurturing, abundance, mother figure" },
+  { name: "The Emperor", imageUrl: "/images/tarot/emperor.jpg", baseMeaning: "Authority, structure, control, father figure" },
+  { name: "The Hierophant", imageUrl: "/images/tarot/hierophant.jpg", baseMeaning: "Tradition, conformity, morality, ethics" },
+  { name: "The Lovers", imageUrl: "/images/tarot/lovers.jpg", baseMeaning: "Love, harmony, relationships, choices" },
+  { name: "The Chariot", imageUrl: "/images/tarot/chariot.jpg", baseMeaning: "Control, willpower, success, determination" },
+  { name: "Strength", imageUrl: "/images/tarot/strength.jpg", baseMeaning: "Courage, bravery, confidence, inner strength" },
+  { name: "The Hermit", imageUrl: "/images/tarot/hermit.jpg", baseMeaning: "Soul searching, introspection, inner guidance" },
+  { name: "Wheel of Fortune", imageUrl: "/images/tarot/wheel-of-fortune.jpg", baseMeaning: "Good luck, karma, life cycles, destiny" },
+  { name: "Justice", imageUrl: "/images/tarot/justice.jpg", baseMeaning: "Justice, fairness, truth, law" },
+  { name: "The Hanged Man", imageUrl: "/images/tarot/hanged-man.jpg", baseMeaning: "Pause, surrender, letting go, new perspective" },
+  { name: "Death", imageUrl: "/images/tarot/death.jpg", baseMeaning: "Endings, change, transformation, transition" },
+  { name: "Temperance", imageUrl: "/images/tarot/temperance.jpg", baseMeaning: "Balance, moderation, patience, purpose" },
+  { name: "The Devil", imageUrl: "/images/tarot/devil.jpg", baseMeaning: "Shadow self, attachment, addiction, restriction" },
+  { name: "The Tower", imageUrl: "/images/tarot/tower.jpg", baseMeaning: "Sudden change, upheaval, chaos, revelation" },
+  { name: "The Star", imageUrl: "/images/tarot/star.jpg", baseMeaning: "Hope, faith, purpose, renewal, spirituality" },
+  { name: "The Moon", imageUrl: "/images/tarot/moon.jpg", baseMeaning: "Illusion, fear, anxiety, subconscious, intuition" },
+  { name: "The Sun", imageUrl: "/images/tarot/sun.jpg", baseMeaning: "Positivity, fun, warmth, success, vitality" },
+  { name: "Judgement", imageUrl: "/images/tarot/judgement.jpg", baseMeaning: "Judgement, rebirth, inner calling, absolution" },
+  { name: "The World", imageUrl: "/images/tarot/world.jpg", baseMeaning: "Completion, accomplishment, travel, fulfillment" },
+];
+
+const ranks = [
+  "Ace", "Two", "Three", "Four", "Five", "Six", "Seven",
+  "Eight", "Nine", "Ten", "Page", "Knight", "Queen", "King",
+];
+
+// One meaning per rank, in the order above
+const suits = {
+  Wands: [
+    "Inspiration, new opportunities, growth, creative spark",
+    "Planning, decisions, future vision, discovery",
+    "Expansion, foresight, progress, looking ahead",
+    "Celebration, harmony, homecoming, community",
+    "Conflict, competition, tension, differing opinions",
+    "Success, recognition, confidence, victory",
+    "Perseverance, standing your ground, challenge, courage",
+    "Movement, swift action, momentum, news",
+    "Resilience, persistence, boundaries, last stand",
+    "Burden, responsibility, hard work, overload",
+    "Enthusiasm, exploration, curiosity, free spirit",
+    "Energy, passion, adventure, impulsiveness",
+    "Confidence, warmth, determination, independence",
+    "Leadership, vision, boldness, entrepreneurship",
+  ],
+  Cups: [
+    "New love, compassion, emotional beginnings, creativity",
+    "Partnership, mutual attraction, connection, unity",
+    "Friendship, celebration, community, joy",
+    "Contemplation, apathy, reevaluation, missed offers",
+    "Loss, regret, grief, finding what remains",
+    "Nostalgia, childhood memories, innocence, reunion",
+    "Choices, wishful thinking, illusion, daydreams",
+    "Walking away, withdrawal, seeking deeper meaning, letting go",
+    "Contentment, satisfaction, gratitude, wishes fulfilled",
+    "Lasting happiness, family, harmony, fulfilled relationships",
+    "Creative ideas, intuitive messages, curiosity, sensitivity",
+    "Romance, charm, imagination, following the heart",
+    "Compassion, emotional security, intuition, care",
+    "Emotional balance, diplomacy, generosity, calm",
+  ],
+  Swords: [
+    "Clarity, breakthrough, new ideas, truth",
+    "Difficult choices, stalemate, indecision, avoidance",
+    "Heartbreak, sorrow, painful truth, grief",
+    "Rest, recovery, contemplation, stillness",
+    "Conflict, defeat, winning at a cost, tension",
+    "Transition, moving on, leaving behind, calmer waters",
+    "Deception, strategy, secrecy, acting alone",
+    "Restriction, feeling trapped, self-limiting beliefs, isolation",
+    "Anxiety, worry, fear, sleepless nights",
+    "Painful endings, rock bottom, exhaustion, a new dawn",
+    "Curiosity, new ideas, mental agility, vigilance",
+    "Ambition, fast action, determination, haste",
+    "Clear thinking, honesty, independence, clear boundaries",
+    "Intellect, authority, truth, fair judgement",
+  ],
+  Pentacles: [
+    "New prosperity, opportunity, abundance, solid start",
+    "Balance, adaptability, priorities, juggling demands",
+    "Teamwork, skill, collaboration, learning",
+    "Security, saving, control, holding on",
+    "Hardship, worry, isolation, support close by",
+    "Generosity, giving and receiving, charity, fairness",
+    "Patience, long-term view, investment, assessment",
+    "Diligence, craftsmanship, practice, mastery",
+    "Self-reliance, comfort, refinement, earned success",
+    "Legacy, family, lasting security, wealth",
+    "Ambition, study, new skills, practical goals",
+    "Reliability, routine, hard work, patience",
+    "Nurturing, practicality, comfort, down-to-earth care",
+    "Abundance, stability, discipline, success",
+  ],
+};
+
+const minorArcana = Object.entries(suits).flatMap(([suit, meanings]) =>
+  meanings.map((baseMeaning, i) => ({
+    name: `${ranks[i]} of ${suit}`,
+    imageUrl: `/images/tarot/${ranks[i]}-of-${suit}.jpg`.toLowerCase(),
+    baseMeaning,
+  })),
+);
+
+// The full deck of 78 cards
+export const tarotCards = [...majorArcana, ...minorArcana];

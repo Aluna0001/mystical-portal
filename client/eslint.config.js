@@ -13,7 +13,6 @@ export default [
         document: "readonly",
         console: "readonly",
         fetch: "readonly",
-        CustomEvent: "readonly",
       },
     },
     rules: {

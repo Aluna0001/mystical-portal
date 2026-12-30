@@ -142,3 +142,27 @@ vite.config.ts.timestamp-*
 client/dist/
 
 .idea/
+
+# Never publish: this repo is public
+*.env
+*.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*_key
+*-deploy
+id_rsa*
+id_ed25519*
+*.db-*
+*.sqlite*
+*.sql
+*.dump
+*.bak
+.claude/
+
+# Server and monitoring setup is kept outside this repo
+monitoring/
+docker-compose.prod.yml
+DEPLOYMENT.md
+deploy.sh

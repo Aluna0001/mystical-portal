@@ -1,16 +1,23 @@
-import { rateLimit } from 'express-rate-limit'
+import { rateLimit } from "express-rate-limit";
 
-export const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 1000,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  ipv6Subnet: 56
-})
+const WINDOW = 15 * 60 * 1000;
 
-export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 100,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false
-})
+export const createGeneralLimiter = () =>
+  rateLimit({
+    windowMs: WINDOW,
+    limit: 500,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many requests. Try again later." },
+  });
+
+// Counts failed logins only, so visitors sharing the demo login are not blocked.
+export const createLoginLimiter = () =>
+  rateLimit({
+    windowMs: WINDOW,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many failed logins. Try again in 15 minutes." },
+  });
