@@ -3,6 +3,9 @@ services:
     build: .
     image: mystical-portal
     env_file: server/.env
+    environment:
+      # Production mode only allows login over https
+      NODE_ENV: development
     ports:
       # This computer only
       - "127.0.0.1:8080:8080"
