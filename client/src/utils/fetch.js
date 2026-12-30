@@ -1,31 +1,19 @@
-// @ts-nocheck
-import { API_URL } from './api.js'
+import { account } from '../stores/auth.js'
 
-export async function fetchGet (path) {
+// Returns the server's JSON answer, or { error } if the request failed.
+export async function request (method, path, body) {
   try {
-    const response = await fetch(`${API_URL}${path}`, {
-      credentials: 'include'
+    const response = await fetch(`/api${path}`, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined
     })
-    return await response.json()
-  } catch (error) {
-    console.log(error)
-  }
-}
+    // The session has expired: back to the login page
+    if (response.status === 401 && path !== '/auth/login') account.set(null)
 
-export async function fetchRequestJson (path, bodyObjekt, httpVerbum) {
-  const objectAsJsonString = JSON.stringify(bodyObjekt)
-  const fetchOptions = {
-    method: httpVerbum,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: objectAsJsonString
+    const data = await response.json()
+    return response.ok ? data : { ...data, error: data.error || 'Something went wrong' }
+  } catch {
+    return { error: 'Could not reach the server' }
   }
-  const response = await fetch(`${API_URL}${path}`, fetchOptions)
-  if (!response.ok) {
-    const errorMessage = response.statusText
-    console.error('Fejl i fetchRequestJson:', errorMessage)
-  }
-  return response
 }

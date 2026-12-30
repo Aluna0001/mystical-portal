@@ -1,11 +1,7 @@
 <script>
   import { setContext } from 'svelte'
   import Header from '../components/Header.svelte'
-  import RightSidebar from '../components/RightSidebar.svelte'
   import TarotPage from './TarotPage.svelte'
-  import TarotHistory from './TarotHistory.svelte'
-  import ReadingDetail from './ReadingDetail.svelte'
-  import ProfileSettings from './ProfileSettings.svelte'
   import Zodiac from './Zodiac.svelte'
   import CosmicFortune from './CosmicFortune.svelte'
 
@@ -26,7 +22,7 @@
       {#if currentPage === 'home'}
         <div class="page-content">
           <h1>Welcome to The Mystical Portal</h1>
-          <p class="intro">Open the door to the universe's secrets. Here you can explore tarot, astrology, and palmistry to discover your true path.</p>
+          <p class="intro">Open the door to the universe's secrets. Here you can explore tarot and astrology to discover your true path.</p>
 
           <div class="cards">
             <button class="card" onclick={() => navigate('tarot')}>
@@ -50,18 +46,6 @@
         <div class="page-content">
           <TarotPage />
         </div>
-      {:else if currentPage === 'tarot-history'}
-        <div class="page-content">
-          <TarotHistory />
-        </div>
-      {:else if currentPage === 'reading'}
-        <div class="page-content">
-          <ReadingDetail />
-        </div>
-      {:else if currentPage === 'profile-settings'}
-        <div class="page-content">
-          <ProfileSettings />
-        </div>
       {:else if currentPage === 'zodiac'}
         <div class="page-content">
           <Zodiac />
@@ -72,8 +56,6 @@
         </div>
       {/if}
     </main>
-
-    <RightSidebar />
   </div>
 </div>
 
@@ -86,13 +68,9 @@
   }
 
   .layout {
-    display: grid;
-    grid-template-columns: 1fr 300px;
-    gap: 20px;
     padding: 20px;
     max-width: 1600px;
     margin: 0 auto;
-    align-items: start;
   }
 
   .content {

@@ -1,6 +1,5 @@
 <script>
   const { card, interpretation, onDrawAnother } = $props()
-  const API_URL = import.meta.env.VITE_API_URL
 </script>
 
 <div class="result">
@@ -8,13 +7,15 @@
   <p class="base-meaning">{card.baseMeaning}</p>
 
   <div class="reading-layout">
-    <img src={`${API_URL}${card.imageUrl}`} alt={card.name} />
+    <img src={card.imageUrl} alt={card.name} />
 
     <div class="interpretation">
       <h3>Your Reading</h3>
       <p>{interpretation}</p>
     </div>
   </div>
+
+  <p class="not-saved">This reading is not saved. It is gone when you draw another card or leave.</p>
 
   <button class="draw-again" onclick={onDrawAnother}>
     Draw Another Card
@@ -72,9 +73,16 @@
   }
 
   .interpretation p {
+    white-space: pre-line;
     line-height: 1.8;
     text-align: left;
     color: var(--color-text);
+  }
+
+  .not-saved {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 13px;
   }
 
   .draw-again {

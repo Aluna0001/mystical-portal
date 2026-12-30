@@ -1,5 +1,6 @@
 <script>
   import { getContext } from 'svelte'
+  import { account } from '../stores/auth.js'
   import { logout } from '../services/authService.js'
 
   const { navigate } = getContext('navigation')
@@ -7,7 +8,10 @@
 
 <header class="top-header">
   <button class="logo" onclick={() => navigate('home')}>✨ Mystical Portal</button>
-  <button class="logout-btn" onclick={logout}>Log out</button>
+  <div class="user">
+    <span>{$account?.username}</span>
+    <button class="logout-btn" onclick={logout}>Log out</button>
+  </div>
 </header>
 
 <style>
@@ -32,6 +36,13 @@
 
   .logo:hover {
     opacity: 0.8;
+  }
+
+  .user {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: var(--color-text-muted);
   }
 
   .logout-btn {

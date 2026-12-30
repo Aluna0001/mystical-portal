@@ -9,6 +9,10 @@ export default [
       globals: {
         process: "readonly",
         console: "readonly",
+        fetch: "readonly",
+        URL: "readonly",
+        AbortSignal: "readonly",
+        setInterval: "readonly",
       },
     },
     rules: {

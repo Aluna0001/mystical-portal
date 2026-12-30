@@ -19,4 +19,7 @@ Seperate files with different features
 
 Add Zodiac sign to user profile
 
-License: Tarot card are Downloaded legally from pixabay.
+License:
+
+All 78 tarot card images are public domain scans from
+Wikimedia Commons: https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck ("RWS Tarot 1910").

@@ -1,104 +1,50 @@
 import express from "express";
-import db from "../db/connection.js";
-import passwordUtils from "../utils/passwordUtils.js";
-import { getZodiacSign } from "../utils/zodiacUtils.js";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { createLoginLimiter } from "../middleware/rateLimiters.js";
 
-const router = express.Router();
+const digest = (value) => createHash("sha256").update(value).digest();
+const matches = (a, b) => timingSafeEqual(digest(a), digest(b));
 
-router.post("/auth/login", async (req, res) => {
-  const { username, password } = req.body;
+// The only accounts are the ones in the server's settings. There is no signup.
+export function createAuthRoutes(config) {
+  const router = express.Router();
 
-  if (!username || !password) {
-    return res
-      .status(400)
-      .send({ error: "Username and password are required" });
-  }
+  router.post("/login", createLoginLimiter(), (req, res, next) => {
+    const { username, password } = req.body ?? {};
 
-  try {
-    const user = await db.get(
-      "SELECT * FROM users WHERE username = ?",
-      username,
-    );
-
-    if (!user) {
-      return res.status(401).send({ error: "Invalid username or password" });
+    if (typeof username !== "string" || typeof password !== "string") {
+      return res.status(400).send({ error: "Username and password are required" });
     }
 
-    const isValidPassword = await passwordUtils.comparePassword(
-      password,
-      user.password,
-    );
-
-    if (!isValidPassword) {
-      return res.status(401).send({ error: "Invalid username or password" });
-    }
-
-    req.session.userId = user.id;
-    req.session.username = user.username;
-    req.session.role = user.role;
-
-    const zodiacSign = getZodiacSign(user.birthdate);
-
-    res.send({
-      message: "Login successful",
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        birthdate: user.birthdate,
-        show_zodiac: user.show_zodiac,
-        zodiacSign: zodiacSign,
-        bio: user.bio || null,
-      },
+    const account = config.users.find((user) => {
+      const sameName = matches(username, user.username);
+      const samePassword = matches(password, user.password);
+      return sameName && samePassword;
     });
-  } catch {
-    res.status(500).send({ error: "Login failed" });
-  }
-});
 
-router.post("/auth/logout", (req, res) => {
-  req.session.destroy((error) => {
-    if (error) {
-      return res.status(500).send({ error: "Logout failed" });
+    if (!account) {
+      return res.status(401).send({ error: "Invalid username or password" });
     }
-    res.send({ message: "Logout successful" });
+
+    // A new session id at login prevents session fixation.
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.user = { username: account.username, role: account.role };
+      res.send({ user: req.session.user });
+    });
   });
-});
 
-router.get("/auth/status", async (req, res) => {
-  if (!req.session.userId) {
-    return res.send({ isAuthenticated: false });
-  }
-
-  try {
-    const user = await db.get(
-      "SELECT * FROM users WHERE id = ?",
-      req.session.userId,
-    );
-
-    if (!user) {
-      return res.send({ isAuthenticated: false });
-    }
-
-    const zodiacSign = getZodiacSign(user.birthdate);
-
-    return res.send({
-      isAuthenticated: true,
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        birthdate: user.birthdate,
-        show_zodiac: user.show_zodiac,
-        zodiacSign: zodiacSign,
-        bio: user.bio || null,
-      },
+  router.post("/logout", (req, res, next) => {
+    req.session.destroy((error) => {
+      if (error) return next(error);
+      res.clearCookie("portal.sid");
+      res.send({ message: "Logged out" });
     });
-  } catch {
-    res.status(500).send({ error: "Could not retrieve session" });
-  }
-});
+  });
 
-export default router;
+  router.get("/status", (req, res) => {
+    res.send({ user: req.session.user ?? null });
+  });
+
+  return router;
+}

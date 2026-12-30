@@ -1,91 +1,44 @@
 <script>
   import { drawTarotCard, checkDailyLimit } from '../services/tarotService.js'
   import { onMount } from 'svelte'
-  import toastr from 'toastr'
   import TarotResult from '../components/TarotResult.svelte'
 
+  // The reading lives only here: it is gone when the visitor draws again or leaves.
   let question = $state('')
-  let card = $state(null)
-  let interpretation = $state(null)
+  let reading = $state(null)
   let loading = $state(false)
-  let err = $state(null)
+  let error = $state(null)
   let limitReached = $state(false)
-  let resetTime = $state(null)
 
-  onMount(async () => {
-    const limitStatus = await checkDailyLimit()
-    if (limitStatus.limitReached) {
-      limitReached = true
-      resetTime = limitStatus.resetTime
-    }
-  })
+  onMount(updateLimit)
 
-  async function drawCard() {
+  async function updateLimit() {
+    limitReached = (await checkDailyLimit()).limitReached === true
+  }
+
+  async function drawCard(event) {
+    event.preventDefault()
+    reading = null
+    error = null
+
     if (!question.trim()) {
-      err = 'Please enter a question'
+      error = 'Please enter a question'
       return
     }
 
     loading = true
-    err = null
+    const result = await drawTarotCard(question)
+    loading = false
 
-    try {
-      const result = await drawTarotCard(question)
-
-      if (result.limitReached) {
-        limitReached = true
-        resetTime = result.resetTime
-        card = null
-        interpretation = null
-        question = ''
-        toastr.error('Daily limit reached')
-      } else {
-        card = result.card
-        interpretation = result.interpretation
-        toastr.success('Card drawn!')
-        window.dispatchEvent(new CustomEvent('reading-updated'))
-      }
-    } catch (e) {
-      if (e.message.includes('Daily limit')) {
-        limitReached = true
-        card = null
-        interpretation = null
-        question = ''
-      } else {
-        toastr.error(e.message)
-      }
-    } finally {
-      loading = false
-    }
+    if (result.limitReached) limitReached = true
+    else if (result.error) error = result.error
+    else reading = result
   }
 
-  async function handleDrawAnother() {
-    const limitStatus = await checkDailyLimit()
-
-    if (limitStatus.limitReached) {
-      limitReached = true
-      resetTime = limitStatus.resetTime
-      card = null
-      interpretation = null
-      toastr.info('Daily limit reached')
-    } else {
-      card = null
-      interpretation = null
-      question = ''
-    }
-  }
-
-  function getTimeUntilReset() {
-    if (!resetTime) return ''
-
-    const now = new Date()
-    const reset = new Date(resetTime)
-    const diff = reset.getTime() - now.getTime()
-
-    const hours = Math.floor(diff / (1000 * 60 * 60))
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-
-    return `${hours}h ${minutes}m`
+  async function drawAnother() {
+    reading = null
+    question = ''
+    await updateLimit()
   }
 </script>
 
@@ -95,36 +48,40 @@
       <div class="moon-icon">🌙</div>
       <h2>Daily Limit Reached</h2>
       <p class="limit-message">
-        You have drawn your 2 cards for today. The tarot requires time for energies
+        No more cards can be drawn today. The tarot requires time for energies
         to settle and vibrations to realign. Drawing too many cards in one day can
         dilute the spiritual connection and lead to unclear guidance.
       </p>
-      <p class="reset-info">Your readings will refresh at midnight</p>
-      {#if resetTime}
-        <p class="countdown">Resets in: {getTimeUntilReset()}</p>
-      {/if}
+      <p class="reset-info">The cards return at midnight</p>
     </div>
   {:else}
     <h1>Tarot Card Reading</h1>
     <p class="subtitle">Ask a question and draw a card to receive guidance</p>
 
-    <div class="question-box">
-      <input
-        type="text"
-        placeholder="What question weighs on your heart?"
-        bind:value={question}
-      />
-      <button onclick={drawCard} disabled={loading}>
-        {loading ? 'Drawing...' : 'Draw Card'}
-      </button>
-    </div>
+    {#if reading}
+      <TarotResult {...reading} onDrawAnother={drawAnother} />
+    {:else}
+      <form class="question-box" onsubmit={drawCard}>
+        <input
+          type="text"
+          placeholder="What question weighs on your heart?"
+          aria-label="Your question"
+          maxlength="300"
+          bind:value={question}
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? 'Drawing...' : 'Draw Card'}
+        </button>
+      </form>
 
-    {#if err}
-      <p class="error">{err}</p>
-    {/if}
+      <p class="privacy">
+        Keep names and private details out of your question. We save nothing, but
+        Mistral AI receives your question to write the reading.
+      </p>
 
-    {#if card && interpretation}
-      <TarotResult {card} {interpretation} onDrawAnother={handleDrawAnother} />
+      {#if error}
+        <p class="error">{error}</p>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -183,6 +140,13 @@
     cursor: not-allowed;
   }
 
+  .privacy {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
   .error {
     color: var(--color-danger);
     text-align: center;
@@ -219,12 +183,5 @@
   .reset-info {
     font-size: 14px;
     color: var(--color-text-muted);
-    margin-bottom: 10px;
-  }
-
-  .countdown {
-    font-size: 18px;
-    color: var(--color-text);
-    font-weight: bold;
   }
 </style>
