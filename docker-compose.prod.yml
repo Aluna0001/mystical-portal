@@ -1,0 +1,27 @@
+# Used on the server. deploy.sh writes IMAGE_DIGEST to .env, and the app's own
+# settings are in app.env.
+services:
+  app:
+    image: ghcr.io/aluna0001/mystical-portal@${IMAGE_DIGEST:?set by deploy.sh}
+    env_file: app.env
+    environment:
+      # Cloudflare and Caddy are in front of the app
+      TRUST_PROXY: "2"
+    # No ports: only Caddy (8080) and Prometheus (9464) can reach the app
+    networks:
+      portal:
+        aliases: [mystical-portal]
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 192m
+    pids_limit: 100
+    restart: unless-stopped
+
+networks:
+  # Shared with Caddy and Prometheus only
+  portal:
+    name: mystical-portal
+    external: true

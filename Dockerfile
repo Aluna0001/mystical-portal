@@ -20,6 +20,9 @@ FROM ${NODE_IMAGE}
 # The running app needs no package managers
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
+# Links the published image to the repo, and lets deploy.sh clean up old versions
+LABEL org.opencontainers.image.source=https://github.com/Aluna0001/mystical-portal app=mystical-portal
+
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
 WORKDIR /app/server
 COPY --from=packages /build/node_modules ./node_modules
