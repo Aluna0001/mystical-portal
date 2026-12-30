@@ -47,7 +47,7 @@
 
 <style>
   .landing {
-    min-height: 100vh;
+    flex: 1;
     background: var(--color-bg);
     display: flex;
     flex-direction: column;

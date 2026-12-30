@@ -61,7 +61,7 @@
 
 <style>
   .dashboard {
-    min-height: 100vh;
+    flex: 1;
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-family);
@@ -71,10 +71,6 @@
     padding: 20px;
     max-width: 1600px;
     margin: 0 auto;
-  }
-
-  .content {
-    min-height: calc(100vh - 80px);
   }
 
   .page-content {

@@ -178,3 +178,17 @@ test("metrics count events without personal data and are not on the public site"
   assert.match(await (await fetch(`${base}/metrics`)).text(), /portal_logins_total/);
   assert.equal((await fetch(`${base}/`)).status, 404);
 });
+
+test("IP addresses are cleared at midnight without any visits", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  let day = "2026-01-01";
+  const limit = createDailyLimit(1, 5, () => day);
+  limit.tryUse("203.0.113.5");
+  assert.equal(limit.isReached("203.0.113.5"), true);
+
+  day = "2026-01-02";
+  t.mock.timers.tick(60_000);
+  // Back on the first day, only the timer can have removed the visitor.
+  day = "2026-01-01";
+  assert.equal(limit.isReached("203.0.113.5"), false);
+});

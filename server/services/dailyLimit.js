@@ -1,6 +1,8 @@
 import { today } from "./today.js";
 
-// Counts uses per visitor and in total. In memory only, and cleared every day.
+const MINUTE = 60 * 1000;
+
+// Counts uses per visitor (IP address) and in total. In memory only.
 export function createDailyLimit(perVisitor, total, getDay = today) {
   let day = getDay();
   let used = 0;
@@ -12,6 +14,9 @@ export function createDailyLimit(perVisitor, total, getDay = today) {
     used = 0;
     visitors = new Map();
   }
+
+  // Clears the IP addresses just after midnight, even if nobody visits the site.
+  setInterval(startNewDayIfNeeded, MINUTE).unref();
 
   function isReached(visitor) {
     startNewDayIfNeeded();
