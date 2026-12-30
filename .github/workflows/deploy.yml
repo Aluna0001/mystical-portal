@@ -41,6 +41,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Stop if the privacy page has no contact
+        run: |
+          if grep -nE '\[(NAME|EMAIL)\]' client/src/data/contact.js; then
+            echo "::error::Fill in client/src/data/contact.js before going live"
+            exit 1
+          fi
+
       - name: Build and push the image
         id: push
         env:

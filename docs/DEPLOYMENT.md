@@ -16,6 +16,7 @@ Build and deploy are skipped until the repository variable `DEPLOY_ENABLED` is `
 
 ## 1. Before going live
 
+- Fill in `client/src/data/contact.js`. The build stops if it is missing.
 - Go through the open points in `COMPLIANCE.md`.
 - At Mistral: turn off training on API data, and set a spending cap.
 - Check that the server has at least 700 MB of available memory: `free -m`.

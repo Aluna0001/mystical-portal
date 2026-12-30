@@ -43,6 +43,8 @@
       <p class="error" role="alert">{error}</p>
     {/if}
   </div>
+
+  <a class="privacy" href="/privacy">Privacy</a>
 </div>
 
 <style>
@@ -127,5 +129,11 @@
     margin-top: 20px;
     text-align: center;
     color: var(--color-danger);
+  }
+
+  .privacy {
+    margin-top: 30px;
+    font-size: 13px;
+    color: var(--color-text-muted);
   }
 </style>

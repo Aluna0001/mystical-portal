@@ -24,7 +24,7 @@ ingen sporing eller reklamer. Spørgsmål og IP-adresser skrives ikke i loggen.
 | --- | --- |
 | Indsaml så lidt som muligt (GDPR art. 5) | Opfyldt |
 | Lovligt grundlag (GDPR art. 6) | Legitim interesse: sikker drift og begrænset forbrug |
-| Oplys de besøgende (GDPR art. 13) | **Mangler delvist**, se nedenfor |
+| Oplys de besøgende (GDPR art. 13) | Privatlivsside med link på login-siden. **Navn og kontakt mangler** |
 | Databehandleraftaler (GDPR art. 28) | **Mangler**, se nedenfor |
 | Passende sikkerhed (GDPR art. 32) | Opfyldt, se nedenfor |
 | Anmeld brud på sikkerheden (GDPR art. 33) | Datatilsynet inden 72 timer, hvis bruddet er en risiko for personer |
@@ -34,10 +34,9 @@ ingen sporing eller reklamer. Spørgsmål og IP-adresser skrives ikke i loggen.
 
 ## Åbne punkter før appen går live
 
-- [ ] **Oplysning til besøgende.** Der står, at spørgsmålet sendes til Mistral. GDPR art. 13
-      kræver også, at man kan se, hvem der er ansvarlig, hvordan man kontakter vedkommende,
-      hvad IP-adressen bruges til, og hvilke rettigheder man har.
-- [ ] **Mistral:** Slå brug af data til træning fra, sæt et loft over forbruget, og bekræft de
+- [ ] **Navn og kontaktmail** på privatlivssiden: udfyld `client/src/data/contact.js`. Appen kan
+      ikke bygges til serveren, før det er gjort.
+- [ ] **Mistral:** Slå brug af data til træning fra (privatlivssiden lover det), sæt et loft over forbruget, og bekræft de
       30 dage i Mistrals privatlivspolitik.
 - [ ] **Databehandleraftaler:** Bekræft, at aftalerne med Mistral, Cloudflare og Hetzner er på plads.
 
