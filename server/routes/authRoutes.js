@@ -9,6 +9,22 @@ const matches = (a, b) => timingSafeEqual(digest(a), digest(b));
 export function createAuthRoutes(config) {
   const router = express.Router();
 
+  function startSession(req, res, next, { username, role }) {
+    // A new session id at login prevents session fixation.
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.user = { username, role };
+      res.send({ user: req.session.user });
+    });
+  }
+
+  // Lets visitors in with one click, and only ever as the demo user.
+  router.post("/demo", (req, res, next) => {
+    const demo = config.users.find((user) => user.role === "demo");
+    if (!demo) return res.status(404).send({ error: "The demo is closed right now" });
+    startSession(req, res, next, demo);
+  });
+
   router.post("/login", createLoginLimiter(), (req, res, next) => {
     const { username, password } = req.body ?? {};
 
@@ -26,12 +42,7 @@ export function createAuthRoutes(config) {
       return res.status(401).send({ error: "Invalid username or password" });
     }
 
-    // A new session id at login prevents session fixation.
-    req.session.regenerate((error) => {
-      if (error) return next(error);
-      req.session.user = { username: account.username, role: account.role };
-      res.send({ user: req.session.user });
-    });
+    startSession(req, res, next, account);
   });
 
   router.post("/logout", (req, res, next) => {

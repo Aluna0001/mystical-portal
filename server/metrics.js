@@ -54,7 +54,7 @@ function createHistogram(name, help) {
 const gauge = (name, help, value) => [`# HELP ${name} ${help}`, `# TYPE ${name} gauge`, `${name} ${value}`];
 
 function routeOf(path) {
-  if (path === "/api/auth/login") return "login";
+  if (path === "/api/auth/login" || path === "/api/auth/demo") return "login";
   if (path === "/api/tarot/draw") return "tarot";
   if (path.startsWith("/api/horoscope/")) return "horoscope";
   if (path.startsWith("/api/")) return "other_api";

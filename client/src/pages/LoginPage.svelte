@@ -1,5 +1,5 @@
 <script>
-  import { login } from '../services/authService.js'
+  import { login, loginAsDemo } from '../services/authService.js'
 
   let username = $state('')
   let password = $state('')
@@ -12,6 +12,12 @@
     error = (await login(username, password)).error
     loading = false
   }
+
+  async function handleDemo() {
+    loading = true
+    error = (await loginAsDemo()).error
+    loading = false
+  }
 </script>
 
 <div class="landing">
@@ -19,7 +25,10 @@
   <p class="subtitle">Step into the unknown</p>
 
   <div class="auth-box">
-    <h2>Log in</h2>
+    <button class="primary" onclick={handleDemo} disabled={loading}>Try the demo</button>
+    <p class="hint">No account needed</p>
+
+    <h2>Or log in</h2>
 
     <form onsubmit={handleLogin}>
       <input
@@ -34,9 +43,7 @@
         bind:value={password}
         autocomplete="current-password"
       />
-      <button type="submit" disabled={loading}>
-        {loading ? 'Logging in...' : 'LOG IN'}
-      </button>
+      <button type="submit" disabled={loading}>Log in</button>
     </form>
 
     {#if error}
@@ -59,10 +66,11 @@
   }
 
   h1 {
-    font-size: 64px;
+    font-size: clamp(32px, 9vw, 64px);
+    text-align: center;
     color: var(--color-text);
     margin-bottom: 10px;
-    letter-spacing: 8px;
+    letter-spacing: 0.12em;
   }
 
   .subtitle {
@@ -83,8 +91,8 @@
   h2 {
     text-align: center;
     color: var(--color-text);
-    margin-bottom: 30px;
-    font-size: 24px;
+    margin: 35px 0 15px;
+    font-size: 18px;
   }
 
   form {
@@ -115,14 +123,28 @@
     font-size: 16px;
   }
 
-  button[type="submit"] {
+  .primary {
+    width: 100%;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
   }
 
-  button[type="submit"]:disabled {
+  button[type="submit"] {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+
+  button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  .hint {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-text-muted);
   }
 
   .error {

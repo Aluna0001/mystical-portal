@@ -45,6 +45,19 @@ test("both logins work and wrong passwords do not", async (t) => {
   assert.equal((await login({ a: 1 }, ["x"])).res.status, 400);
 });
 
+test("the demo button logs in as the demo user only, with the same limit", async (t) => {
+  const { call } = await start(t);
+  const res = await call("POST", "/api/auth/demo", { username: "master", role: "master" });
+  assert.deepEqual(await res.json(), { user: { username: "demo", role: "demo" } });
+
+  const cookie = res.headers.get("set-cookie").split(";")[0];
+  const draw = async () => (await call("POST", "/api/tarot/draw", { question: "Why?" }, cookie)).status;
+  assert.deepEqual([await draw(), await draw(), await draw()], [200, 200, 429]);
+
+  const closed = await start(t, { DEMO_PASSWORD: "" });
+  assert.equal((await closed.call("POST", "/api/auth/demo")).status, 404);
+});
+
 test("signup, profile and history are gone", async (t) => {
   const { call, login } = await start(t);
   const { cookie } = await login("master", env.OWNER_PASSWORD);

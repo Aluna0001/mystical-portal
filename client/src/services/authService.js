@@ -7,6 +7,12 @@ export async function login (username, password) {
   return result
 }
 
+export async function loginAsDemo () {
+  const result = await request('POST', '/auth/demo')
+  if (!result.error) account.set(result.user)
+  return result
+}
+
 export async function logout () {
   const result = await request('POST', '/auth/logout')
   if (!result.error) account.set(null)
