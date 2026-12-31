@@ -35,7 +35,8 @@ export function createHoroscopeRoutes(ai) {
     } catch (error) {
       current.delete(sign);
       console.error("Horoscope failed:", error.message);
-      res.status(502).send({ error: "The stars are silent right now. Try again later." });
+      // Not 502: Cloudflare replaces that with its own error page.
+      res.status(503).send({ error: "The stars are silent right now. Try again later." });
     }
   });
 

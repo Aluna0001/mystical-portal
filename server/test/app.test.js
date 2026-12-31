@@ -173,7 +173,7 @@ test("metrics count events without personal data and are not on the public site"
   const { cookie } = await login("demo", env.DEMO_PASSWORD);
   const draw = () => call("POST", "/api/tarot/draw", { question: "secret-question" }, cookie);
   for (let i = 0; i < 3; i++) await draw();
-  assert.equal((await call("GET", "/api/horoscope/Leo", undefined, cookie)).status, 502);
+  assert.equal((await call("GET", "/api/horoscope/Leo", undefined, cookie)).status, 503);
   await call("GET", "/secret-path");
 
   const text = metrics.text();

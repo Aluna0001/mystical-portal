@@ -41,7 +41,8 @@ export function createTarotRoutes(demoLimit, ai) {
       res.send({ card, interpretation });
     } catch (error) {
       console.error("Tarot reading failed:", error.message);
-      res.status(502).send({ error: "The cards are silent right now. Try again later." });
+      // Not 502: Cloudflare replaces that with its own error page.
+      res.status(503).send({ error: "The cards are silent right now. Try again later." });
     }
   });
 
